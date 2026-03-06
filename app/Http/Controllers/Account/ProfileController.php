@@ -10,17 +10,17 @@ use Inertia\Inertia;
 
 class ProfileController extends Controller
 {
-    public function edit()
-    {
-        return Inertia::render('Account/Profile/Edit', [
-            'user' => new AuthUserResource(auth()->user()),
-        ]);
-    }
+  public function edit()
+  {
+    return Inertia::render('Account/Profile/Edit', [
+      'user' => new AuthUserResource(auth()->user()),
+    ]);
+  }
 
-    public function update(UpdateAuthUserRequest $request)
-    {
-        (new UpdateAuthUser)->update($request->user(), $request->validated());
+  public function update(UpdateAuthUserRequest $request)
+  {
+    (new UpdateAuthUser)->update($request->user(), $request->validated());
 
-        return redirect()->back()->success('User updated', 'The user was successfully updated.');
-    }
+    return redirect()->back()->success('User updated', 'The user was successfully updated.');
+  }
 }

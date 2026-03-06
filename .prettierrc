@@ -6,5 +6,15 @@
     "singleQuote": true,
     "jsxSingleQuote": true,
     "trailingComma": "es5",
-    "arrowParens": "avoid"
+    "arrowParens": "avoid",
+    "useTabs": false,
+    "overrides": [
+      {
+        "files": ["*.blade.php", "*.php"],
+        "options": {
+          "tabWidth": 2
+        }
+      }
+    ],
+    "prettier.documentSelectors": ["**/*.{js,jsx,ts,tsx,css,scss,json}"]
 }

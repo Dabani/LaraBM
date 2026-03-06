@@ -13,31 +13,31 @@ use Inertia\Response;
 
 class ActivityController extends Controller
 {
-    public function index(): Response
-    {
-        /** @var \App\Models\User */
-        $user = auth()->user();
+  public function index(): Response
+  {
+    /** @var \App\Models\User */
+    $user = auth()->user();
 
-        $projects = PermissionService::projectsThatUserCanAccess($user);
+    $projects = PermissionService::projectsThatUserCanAccess($user);
 
-        return Inertia::render('MyWork/Activity/Index', [
-            'groupedActivities' => new ActivityGroupedByDateCollection(
-                Activity::whereIn('project_id', $projects->pluck('id'))
-                    ->filterByQueryString()
-                    ->with([
-                        'activityCapable',
-                        'project',
-                    ])
-                    ->latest()
-                    ->limit(100)
-                    ->get()
-            ),
-            'dropdowns' => [
-                'projects' => Arr::prepend(
-                    Project::dropdownValues(),
-                    ['value' => '0', 'label' => 'All projects']
-                ),
-            ],
-        ]);
-    }
+    return Inertia::render('MyWork/Activity/Index', [
+      'groupedActivities' => new ActivityGroupedByDateCollection(
+        Activity::whereIn('project_id', $projects->pluck('id'))
+          ->filterByQueryString()
+          ->with([
+            'activityCapable',
+            'project',
+          ])
+          ->latest()
+          ->limit(100)
+          ->get()
+      ),
+      'dropdowns' => [
+        'projects' => Arr::prepend(
+          Project::dropdownValues(),
+          ['value' => '0', 'label' => 'All projects']
+        ),
+      ],
+    ]);
+  }
 }

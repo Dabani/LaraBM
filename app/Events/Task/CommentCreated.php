@@ -11,29 +11,29 @@ use Illuminate\Queue\SerializesModels;
 
 class CommentCreated implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public Comment $comment;
+  public Comment $comment;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(Comment $comment)
-    {
-        $this->comment = $comment->load('user:id,name,avatar,job_title');
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(Comment $comment)
+  {
+    $this->comment = $comment->load('user:id,name,avatar,job_title');
 
-        $this->dontBroadcastToCurrentUser();
-    }
+    $this->dontBroadcastToCurrentUser();
+  }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Task.{$this->comment->task_id}"),
-        ];
-    }
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Task.{$this->comment->task_id}"),
+    ];
+  }
 }

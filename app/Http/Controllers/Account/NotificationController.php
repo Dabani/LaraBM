@@ -10,30 +10,30 @@ use Inertia\Response;
 
 class NotificationController extends Controller
 {
-    public function index(): Response
-    {
-        return Inertia::render('Account/Notifications/Index', [
-            'groups' => new NotificationGroupedByDateCollection(
-                auth()
-                    ->user()
-                    ->notifications()
-                    ->latest()
-                    ->get()
-            ),
-        ]);
-    }
+  public function index(): Response
+  {
+    return Inertia::render('Account/Notifications/Index', [
+      'groups' => new NotificationGroupedByDateCollection(
+        auth()
+          ->user()
+          ->notifications()
+          ->latest()
+          ->get()
+      ),
+    ]);
+  }
 
-    public function read(DatabaseNotification $notification)
-    {
-        $notification->markAsRead();
+  public function read(DatabaseNotification $notification)
+  {
+    $notification->markAsRead();
 
-        return response()->json();
-    }
+    return response()->json();
+  }
 
-    public function readAll()
-    {
-        auth()->user()->unreadNotifications()->update(['read_at' => now()]);
+  public function readAll()
+  {
+    auth()->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return response()->json();
-    }
+    return response()->json();
+  }
 }

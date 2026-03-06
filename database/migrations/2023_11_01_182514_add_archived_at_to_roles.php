@@ -6,23 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::table('roles', function (Blueprint $table) {
-            $table->archivedAt();
-        });
-    }
+  /**
+   * Run the migrations.
+   */
+  public function up(): void
+  {
+    Schema::table('roles', function (Blueprint $table) {
+      $table->archivedAt();
+    });
+  }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('roles', function (Blueprint $table) {
-            $table->dropColumn('archived_at');
-        });
-    }
+  /**
+   * Reverse the migrations.
+   */
+  public function down(): void
+  {
+    Schema::table('roles', function (Blueprint $table) {
+      $table->dropColumn('archived_at');
+    });
+  }
 };

@@ -14,22 +14,22 @@ use Illuminate\Support\Facades\File;
 
 class AttachmentController extends Controller
 {
-    public function store(Request $request, Project $project, Task $task): JsonResponse
-    {
-        $files = (new CreateTask)->uploadAttachments($task, $request->attachments);
+  public function store(Request $request, Project $project, Task $task): JsonResponse
+  {
+    $files = (new CreateTask)->uploadAttachments($task, $request->attachments);
 
-        return response()->json(['files' => $files]);
-    }
+    return response()->json(['files' => $files]);
+  }
 
-    public function destroy(Project $project, Task $task, Attachment $attachment): JsonResponse
-    {
-        File::delete(public_path($attachment->path));
-        File::delete(public_path($attachment->thumb));
+  public function destroy(Project $project, Task $task, Attachment $attachment): JsonResponse
+  {
+    File::delete(public_path($attachment->path));
+    File::delete(public_path($attachment->thumb));
 
-        $attachment->delete();
+    $attachment->delete();
 
-        AttachmentDeleted::dispatch($task, $attachment->id);
+    AttachmentDeleted::dispatch($task, $attachment->id);
 
-        return response()->json();
-    }
+    return response()->json();
+  }
 }

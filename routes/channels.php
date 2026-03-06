@@ -12,20 +12,20 @@ use Illuminate\Support\Facades\Broadcast;
 */
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
+  return (int) $user->id === (int) $id;
 });
 
 Broadcast::channel('App.Models.Project.{id}', function ($user, int $id) {
-    $users = PermissionService::usersWithAccessToProject(
-        Project::findOrFail($id)
-    );
+  $users = PermissionService::usersWithAccessToProject(
+    Project::findOrFail($id)
+  );
 
-    return $users->contains(fn ($u) => $u['id'] === $user->id);
+  return $users->contains(fn($u) => $u['id'] === $user->id);
 });
 
 Broadcast::channel('App.Models.Task.{id}', function ($user, int $id) {
-    $task = Task::findOrFail($id);
-    $users = PermissionService::usersWithAccessToProject($task->project);
+  $task = Task::findOrFail($id);
+  $users = PermissionService::usersWithAccessToProject($task->project);
 
-    return $users->contains(fn ($u) => $u['id'] === $user->id);
+  return $users->contains(fn($u) => $u['id'] === $user->id);
 });

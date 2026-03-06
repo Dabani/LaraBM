@@ -7,10 +7,10 @@ use Lacodix\LaravelModelFilter\Filters\Filter;
 
 class WhereInFilter extends Filter
 {
-    public function __construct(protected string $field) {}
+  public function __construct(protected string $field) {}
 
-    public function apply(Builder $query): Builder
-    {
-        return $query->whereIn($this->field, $this->values);
-    }
+  public function apply(Builder $query): Builder
+  {
+    return $query->whereIn($this->field, $this->values);
+  }
 }

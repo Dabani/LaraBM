@@ -23,182 +23,260 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 
+/**
+ * @property int $id
+ * @property int $project_id
+ * @property int $group_id
+ * @property int|null $created_by_user_id
+ * @property int|null $assigned_to_user_id
+ * @property int|null $invoice_id
+ * @property string $name
+ * @property int $number
+ * @property string|null $description
+ * @property \Illuminate\Support\Carbon|null $due_on
+ * @property float|null $estimation
+ * @property \App\Models\TaskPriority|null $priority
+ * @property PricingType $pricing_type
+ * @property int|null $fixed_price
+ * @property bool $hidden_from_clients
+ * @property bool $billable
+ * @property int $order_column
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $assigned_at
+ * @property \Illuminate\Support\Carbon|null $completed_at
+ * @property \Illuminate\Support\Carbon|null $archived_at
+ * @property int|null $priority_id
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Activity> $activities
+ * @property-read int|null $activities_count
+ * @property-read \App\Models\User|null $assignedToUser
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attachment> $attachments
+ * @property-read int|null $attachments_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \OwenIt\Auditing\Models\Audit> $audits
+ * @property-read int|null $audits_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Comment> $comments
+ * @property-read int|null $comments_count
+ * @property-read \App\Models\User|null $createdByUser
+ * @property-read int|null $price
+ * @property-read \App\Models\Invoice|null $invoice
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Label> $labels
+ * @property-read int|null $labels_count
+ * @property-read \App\Models\Project|null $project
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $subscribedUsers
+ * @property-read int|null $subscribed_users_count
+ * @property-read \App\Models\TaskGroup|null $taskGroup
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TimeLog> $timeLogs
+ * @property-read int|null $time_logs_count
+ * @method static Builder<static>|Task filter(array $values, string $group = '__default')
+ * @method static Builder<static>|Task filterByQueryString(string $group = '__default')
+ * @method static Builder<static>|Task newModelQuery()
+ * @method static Builder<static>|Task newQuery()
+ * @method static Builder<static>|Task ordered(string $direction = 'asc')
+ * @method static Builder<static>|Task query()
+ * @method static Builder<static>|Task search(?string $search, array|string|null $searchable = null)
+ * @method static Builder<static>|Task searchByQueryString()
+ * @method static Builder<static>|Task whereArchivedAt($value)
+ * @method static Builder<static>|Task whereAssignedAt($value)
+ * @method static Builder<static>|Task whereAssignedToUserId($value)
+ * @method static Builder<static>|Task whereBillable($value)
+ * @method static Builder<static>|Task whereCompletedAt($value)
+ * @method static Builder<static>|Task whereCreatedAt($value)
+ * @method static Builder<static>|Task whereCreatedByUserId($value)
+ * @method static Builder<static>|Task whereDescription($value)
+ * @method static Builder<static>|Task whereDueOn($value)
+ * @method static Builder<static>|Task whereEstimation($value)
+ * @method static Builder<static>|Task whereFixedPrice($value)
+ * @method static Builder<static>|Task whereGroupId($value)
+ * @method static Builder<static>|Task whereHiddenFromClients($value)
+ * @method static Builder<static>|Task whereId($value)
+ * @method static Builder<static>|Task whereInvoiceId($value)
+ * @method static Builder<static>|Task whereName($value)
+ * @method static Builder<static>|Task whereNumber($value)
+ * @method static Builder<static>|Task whereOrderColumn($value)
+ * @method static Builder<static>|Task wherePricingType($value)
+ * @method static Builder<static>|Task wherePriority($value)
+ * @method static Builder<static>|Task wherePriorityId($value)
+ * @method static Builder<static>|Task whereProjectId($value)
+ * @method static Builder<static>|Task whereUpdatedAt($value)
+ * @method static Builder<static>|Task withDefault()
+ * @mixin \Eloquent
+ */
 class Task extends Model implements AuditableContract, Sortable
 {
-    use Archivable, Auditable, HasFactory, HasFilters, IsSearchable, SortableTrait;
+  use Archivable, Auditable, HasFactory, HasFilters, IsSearchable, SortableTrait;
 
-    protected $fillable = [
-        'project_id',
-        'group_id',
-        'created_by_user_id',
-        'assigned_to_user_id',
-        'invoice_id',
-        'name',
-        'number',
-        'description',
-        'due_on',
-        'estimation',
-        'priority_id',
-        'pricing_type',
-        'fixed_price',
-        'hidden_from_clients',
-        'billable',
-        'order_column',
-        'assigned_at',
-        'completed_at',
+  protected $fillable = [
+    'project_id',
+    'group_id',
+    'created_by_user_id',
+    'assigned_to_user_id',
+    'invoice_id',
+    'name',
+    'number',
+    'description',
+    'due_on',
+    'estimation',
+    'priority_id',
+    'pricing_type',
+    'fixed_price',
+    'hidden_from_clients',
+    'billable',
+    'order_column',
+    'assigned_at',
+    'completed_at',
+  ];
+
+  protected $searchable = [
+    'name',
+    'number',
+  ];
+
+  protected $casts = [
+    'due_on' => 'date',
+    'completed_at' => 'datetime',
+    'hidden_from_clients' => 'boolean',
+    'billable' => 'boolean',
+    'estimation' => 'float',
+    'priority' => 'integer',
+    'fixed_price' => 'integer',
+    'pricing_type' => PricingType::class,
+  ];
+
+  protected $appends = [
+    'price',
+  ];
+
+  protected $observables = [
+    'archived',
+    'unArchived',
+  ];
+
+  public array $defaultWith = [
+    'project:id,name',
+    'createdByUser:id,name,avatar',
+    'assignedToUser:id,name,avatar',
+    'subscribedUsers:id',
+    'labels:id,name,color',
+    'priority:id,label,color,order',
+    'attachments',
+    'timeLogs.user:id,name',
+  ];
+
+  public function filters(): array
+  {
+    return [
+      (new WhereInFilter('group_id'))->setQueryName('groups'),
+      (new WhereInFilter('assigned_to_user_id'))->setQueryName('assignees'),
+      (new TaskOverdueFilter('due_on'))->setQueryName('overdue'),
+      (new IsNullFilter('due_on'))->setQueryName('not_set'),
+      (new TaskCompletedFilter('completed_at'))->setQueryName('status'),
+      (new WhereHasFilter('labels'))->setQueryName('labels'),
     ];
+  }
 
-    protected $searchable = [
-        'name',
-        'number',
-    ];
+  protected static function booted(): void
+  {
+    static::addGlobalScope('ordered', function ($query) {
+      $query->ordered();
+    });
+  }
 
-    protected $casts = [
-        'due_on' => 'date',
-        'completed_at' => 'datetime',
-        'hidden_from_clients' => 'boolean',
-        'billable' => 'boolean',
-        'estimation' => 'float',
-        'priority' => 'integer',
-        'fixed_price' => 'integer',
-        'pricing_type' => PricingType::class,
-    ];
+  public function scopeWithDefault(Builder $query)
+  {
+    $query->with($this->defaultWith);
+  }
 
-    protected $appends = [
-        'price',
-    ];
+  public function loadDefault()
+  {
+    return $this->load($this->defaultWith);
+  }
 
-    protected $observables = [
-        'archived',
-        'unArchived',
-    ];
+  public function project(): BelongsTo
+  {
+    return $this->belongsTo(Project::class);
+  }
 
-    public array $defaultWith = [
-        'project:id,name',
-        'createdByUser:id,name,avatar',
-        'assignedToUser:id,name,avatar',
-        'subscribedUsers:id',
-        'labels:id,name,color',
-        'priority:id,label,color,order',
-        'attachments',
-        'timeLogs.user:id,name',
-    ];
+  public function taskGroup(): BelongsTo
+  {
+    return $this->belongsTo(TaskGroup::class, 'group_id');
+  }
 
-    public function filters(): array
-    {
-        return [
-            (new WhereInFilter('group_id'))->setQueryName('groups'),
-            (new WhereInFilter('assigned_to_user_id'))->setQueryName('assignees'),
-            (new TaskOverdueFilter('due_on'))->setQueryName('overdue'),
-            (new IsNullFilter('due_on'))->setQueryName('not_set'),
-            (new TaskCompletedFilter('completed_at'))->setQueryName('status'),
-            (new WhereHasFilter('labels'))->setQueryName('labels'),
-        ];
+  public function createdByUser(): BelongsTo
+  {
+    return $this->belongsTo(User::class, 'created_by_user_id');
+  }
+
+  public function assignedToUser(): BelongsTo
+  {
+    return $this->belongsTo(User::class, 'assigned_to_user_id');
+  }
+
+  public function invoice(): BelongsTo
+  {
+    return $this->belongsTo(Invoice::class);
+  }
+
+  public function priority(): BelongsTo
+  {
+    return $this->belongsTo(TaskPriority::class, 'priority_id');
+  }
+
+  public function subscribedUsers(): BelongsToMany
+  {
+    return $this->belongsToMany(User::class, 'subscribe_task');
+  }
+
+  public function labels(): BelongsToMany
+  {
+    return $this->belongsToMany(Label::class);
+  }
+
+  public function attachments(): HasMany
+  {
+    return $this->hasMany(Attachment::class);
+  }
+
+  public function timeLogs(): HasMany
+  {
+    return $this->hasMany(TimeLog::class);
+  }
+
+  public function comments(): HasMany
+  {
+    return $this->hasMany(Comment::class);
+  }
+
+  public function activities(): MorphMany
+  {
+    return $this->morphMany(Activity::class, 'activity_capable');
+  }
+
+  public function isFixedPrice(): bool
+  {
+    return $this->pricing_type === PricingType::FIXED;
+  }
+
+  public function isHourly(): bool
+  {
+    return $this->pricing_type === PricingType::HOURLY;
+  }
+
+  public function getPriceAttribute(): ?int
+  {
+    if ($this->isFixedPrice()) {
+      return $this->fixed_price;
     }
 
-    protected static function booted(): void
-    {
-        static::addGlobalScope('ordered', function ($query) {
-            $query->ordered();
-        });
+    // For hourly pricing, calculate based on time logs if needed
+    if ($this->isHourly()) {
+      $this->loadMissing('timeLogs');
+
+      $totalMinutes = $this->timeLogs->sum('minutes');
+      $hourlyRate = $this->project->rate ?? 0;
+
+      return (int) ($totalMinutes / 60 * $hourlyRate);
     }
 
-    public function scopeWithDefault(Builder $query)
-    {
-        $query->with($this->defaultWith);
-    }
-
-    public function loadDefault()
-    {
-        return $this->load($this->defaultWith);
-    }
-
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
-
-    public function taskGroup(): BelongsTo
-    {
-        return $this->belongsTo(TaskGroup::class, 'group_id');
-    }
-
-    public function createdByUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by_user_id');
-    }
-
-    public function assignedToUser(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assigned_to_user_id');
-    }
-
-    public function invoice(): BelongsTo
-    {
-        return $this->belongsTo(Invoice::class);
-    }
-
-    public function priority(): BelongsTo
-    {
-        return $this->belongsTo(TaskPriority::class, 'priority_id');
-    }
-
-    public function subscribedUsers(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class, 'subscribe_task');
-    }
-
-    public function labels(): BelongsToMany
-    {
-        return $this->belongsToMany(Label::class);
-    }
-
-    public function attachments(): HasMany
-    {
-        return $this->hasMany(Attachment::class);
-    }
-
-    public function timeLogs(): HasMany
-    {
-        return $this->hasMany(TimeLog::class);
-    }
-
-    public function comments(): HasMany
-    {
-        return $this->hasMany(Comment::class);
-    }
-
-    public function activities(): MorphMany
-    {
-        return $this->morphMany(Activity::class, 'activity_capable');
-    }
-
-    public function isFixedPrice(): bool
-    {
-        return $this->pricing_type === PricingType::FIXED;
-    }
-
-    public function isHourly(): bool
-    {
-        return $this->pricing_type === PricingType::HOURLY;
-    }
-
-    public function getPriceAttribute(): ?int
-    {
-        if ($this->isFixedPrice()) {
-            return $this->fixed_price;
-        }
-
-        // For hourly pricing, calculate based on time logs if needed
-        if ($this->isHourly()) {
-            $this->loadMissing('timeLogs');
-
-            $totalMinutes = $this->timeLogs->sum('minutes');
-            $hourlyRate = $this->project->rate ?? 0;
-
-            return (int) ($totalMinutes / 60 * $hourlyRate);
-        }
-
-        return null;
-    }
+    return null;
+  }
 }

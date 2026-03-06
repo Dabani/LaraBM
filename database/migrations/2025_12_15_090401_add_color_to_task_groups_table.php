@@ -6,17 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up()
-    {
-        Schema::table('task_groups', function (Blueprint $table) {
-            $table->string('color', 16)->nullable()->after('name');
-        });
-    }
+  public function up()
+  {
+    Schema::table('task_groups', function (Blueprint $table) {
+      $table->string('color', 16)->nullable()->after('name');
+    });
+  }
 
-    public function down()
-    {
-        Schema::table('task_groups', function (Blueprint $table) {
-            $table->dropColumn('color');
-        });
-    }
+  public function down()
+  {
+    Schema::table('task_groups', function (Blueprint $table) {
+      $table->dropColumn('color');
+    });
+  }
 };

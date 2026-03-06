@@ -12,27 +12,27 @@ use Inertia\Response;
 
 class AuthenticationController extends Controller
 {
-    public function create(): Response
-    {
-        return Inertia::render('Auth/Login', ['notify' => session('notify')]);
-    }
+  public function create(): Response
+  {
+    return Inertia::render('Auth/Login', ['notify' => session('notify')]);
+  }
 
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
+  public function store(LoginRequest $request): RedirectResponse
+  {
+    $request->authenticate();
 
-        $request->session()->regenerate();
+    $request->session()->regenerate();
 
-        return redirect()->intended(RouteServiceProvider::HOME);
-    }
+    return redirect()->intended(RouteServiceProvider::HOME);
+  }
 
-    public function destroy(Request $request): RedirectResponse
-    {
-        auth()->guard('web')->logout();
+  public function destroy(Request $request): RedirectResponse
+  {
+    auth()->guard('web')->logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
-        return redirect()->route('auth.login.form');
-    }
+    return redirect()->route('auth.login.form');
+  }
 }

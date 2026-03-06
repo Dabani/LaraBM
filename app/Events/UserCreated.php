@@ -7,15 +7,15 @@ use Illuminate\Foundation\Events\Dispatchable;
 
 class UserCreated
 {
-    use Dispatchable;
+  use Dispatchable;
 
-    /**
-     * Create a new event instance.
-     *
-     * @return void
-     */
-    public function __construct(
-        public User $user,
-        public string $password,
-    ) {}
+  /**
+   * Create a new event instance.
+   *
+   * @return void
+   */
+  public function __construct(
+    public User $user,
+    public string $password,
+  ) {}
 }

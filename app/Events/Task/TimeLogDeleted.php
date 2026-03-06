@@ -11,31 +11,31 @@ use Illuminate\Queue\SerializesModels;
 
 class TimeLogDeleted implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public int $taskId;
+  public int $taskId;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(
-        private Task $task,
-        public int $timeLogId,
-    ) {
-        $this->taskId = $task->id;
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(
+    private Task $task,
+    public int $timeLogId,
+  ) {
+    $this->taskId = $task->id;
 
-        $this->dontBroadcastToCurrentUser();
-    }
+    $this->dontBroadcastToCurrentUser();
+  }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
-        ];
-    }
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
+    ];
+  }
 }

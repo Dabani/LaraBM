@@ -12,35 +12,35 @@ use Inertia\Response;
 
 class ResetPasswordController extends Controller
 {
-    public function create(): Response
-    {
-        return Inertia::render('Auth/ForgotPassword', [
-            'status' => session('status'),
-        ]);
+  public function create(): Response
+  {
+    return Inertia::render('Auth/ForgotPassword', [
+      'status' => session('status'),
+    ]);
+  }
+
+  public function store(Request $request): RedirectResponse
+  {
+    $request->validate([
+      'email' => 'required|email',
+    ]);
+
+    $status = Password::sendResetLink(
+      $request->only('email')
+    );
+
+    if ($status == Password::RESET_LINK_SENT) {
+      return back()->with('status', 'Email with reset link was sent');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'email' => 'required|email',
-        ]);
+    $message = match ($status) {
+      'passwords.throttled' => 'Please wait before retrying.',
+      'passwords.user' => "We can't find a user with that email address.",
+      default => 'Whoops, something went wrong.',
+    };
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
-
-        if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', 'Email with reset link was sent');
-        }
-
-        $message = match ($status) {
-            'passwords.throttled' => 'Please wait before retrying.',
-            'passwords.user' => "We can't find a user with that email address.",
-            default => 'Whoops, something went wrong.',
-        };
-
-        throw ValidationException::withMessages([
-            'email' => [$message],
-        ]);
-    }
+    throw ValidationException::withMessages([
+      'email' => [$message],
+    ]);
+  }
 }

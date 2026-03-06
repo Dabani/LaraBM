@@ -7,13 +7,13 @@ use App\Notifications\UserCreatedNotification;
 
 class SendEmailWithCredentials
 {
-    /**
-     * Handle the event.
-     */
-    public function handle(UserCreatedEvent $event): void
-    {
-        $event->user->notify(
-            new UserCreatedNotification($event->password)
-        );
-    }
+  /**
+   * Handle the event.
+   */
+  public function handle(UserCreatedEvent $event): void
+  {
+    $event->user->notify(
+      new UserCreatedNotification($event->password)
+    );
+  }
 }

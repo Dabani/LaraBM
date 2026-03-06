@@ -10,27 +10,27 @@ use Illuminate\Queue\SerializesModels;
 
 class TaskGroupOrderChanged implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(
-        private int $projectId,
-        public array $taskGroupIds,
-    ) {
-        $this->dontBroadcastToCurrentUser();
-    }
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(
+    private int $projectId,
+    public array $taskGroupIds,
+  ) {
+    $this->dontBroadcastToCurrentUser();
+  }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Project.{$this->projectId}"),
-        ];
-    }
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Project.{$this->projectId}"),
+    ];
+  }
 }

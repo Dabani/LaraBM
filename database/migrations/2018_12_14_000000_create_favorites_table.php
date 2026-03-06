@@ -6,24 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up()
-    {
-        Schema::create(config('favorite.favorites_table'), function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger(config('favorite.user_foreign_key'))->index()->comment('user_id');
-            $table->morphs('favoriteable');
-            $table->timestamps();
-        });
-    }
+  /**
+   * Run the migrations.
+   */
+  public function up()
+  {
+    Schema::create(config('favorite.favorites_table'), function (Blueprint $table) {
+      $table->id();
+      $table->unsignedBigInteger(config('favorite.user_foreign_key'))->index()->comment('user_id');
+      $table->morphs('favoriteable');
+      $table->timestamps();
+    });
+  }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down()
-    {
-        Schema::dropIfExists(config('favorite.favorites_table'));
-    }
+  /**
+   * Reverse the migrations.
+   */
+  public function down()
+  {
+    Schema::dropIfExists(config('favorite.favorites_table'));
+  }
 };

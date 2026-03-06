@@ -16,45 +16,45 @@ use Inertia\Response;
 
 class NewPasswordController extends Controller
 {
-    public function create(Request $request): Response
-    {
-        return Inertia::render('Auth/ResetPassword', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-        ]);
+  public function create(Request $request): Response
+  {
+    return Inertia::render('Auth/ResetPassword', [
+      'email' => $request->email,
+      'token' => $request->route('token'),
+    ]);
+  }
+
+  public function store(Request $request): RedirectResponse
+  {
+    $request->validate([
+      'token' => 'required',
+      'email' => 'required|email',
+      'password' => ['required', 'confirmed', Rules\Password::defaults()],
+    ]);
+
+    $status = Password::reset(
+      $request->only('email', 'password', 'password_confirmation', 'token'),
+      function ($user) use ($request) {
+        $user->forceFill([
+          'password' => Hash::make($request->password),
+          'remember_token' => Str::random(60),
+        ])->save();
+
+        event(new PasswordReset($user));
+      }
+    );
+
+    if ($status == Password::PASSWORD_RESET) {
+      return redirect()->route('auth.login.form')->with(['notify' => 'password-reset']);
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+    $message = match ($status) {
+      'passwords.token' => 'This password reset token is invalid.',
+      default => 'Whoops, something went wrong.',
+    };
 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user) use ($request) {
-                $user->forceFill([
-                    'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
-                ])->save();
-
-                event(new PasswordReset($user));
-            }
-        );
-
-        if ($status == Password::PASSWORD_RESET) {
-            return redirect()->route('auth.login.form')->with(['notify' => 'password-reset']);
-        }
-
-        $message = match ($status) {
-            'passwords.token' => 'This password reset token is invalid.',
-            default => 'Whoops, something went wrong.',
-        };
-
-        throw ValidationException::withMessages([
-            'email' => [$message],
-        ]);
-    }
+    throw ValidationException::withMessages([
+      'email' => [$message],
+    ]);
+  }
 }

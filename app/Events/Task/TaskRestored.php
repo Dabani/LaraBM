@@ -11,32 +11,32 @@ use Illuminate\Queue\SerializesModels;
 
 class TaskRestored implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public Task $task;
+  public Task $task;
 
-    public int $groupId;
+  public int $groupId;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(Task $task)
-    {
-        $this->task = $task->loadDefault();
-        $this->groupId = $task->group_id;
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(Task $task)
+  {
+    $this->task = $task->loadDefault();
+    $this->groupId = $task->group_id;
 
-        $this->dontBroadcastToCurrentUser();
-    }
+    $this->dontBroadcastToCurrentUser();
+  }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
-        ];
-    }
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
+    ];
+  }
 }

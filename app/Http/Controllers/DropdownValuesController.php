@@ -11,25 +11,25 @@ use Illuminate\Support\Collection;
 
 class DropdownValuesController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
-    {
-        $dropdowns = collect();
+  public function __invoke(Request $request): JsonResponse
+  {
+    $dropdowns = collect();
 
-        $dropdowns->when($request->has('users'), function (Collection $collection) {
-            return $collection->put('users', User::userDropdownValues());
-        });
+    $dropdowns->when($request->has('users'), function (Collection $collection) {
+      return $collection->put('users', User::userDropdownValues());
+    });
 
-        $dropdowns->when($request->has('clients'), function (Collection $collection) {
-            return $collection->put('clients', User::clientDropdownValues());
-        });
+    $dropdowns->when($request->has('clients'), function (Collection $collection) {
+      return $collection->put('clients', User::clientDropdownValues());
+    });
 
-        $dropdowns->when($request->has('mentionProjectUsers'), function (Collection $collection) use ($request) {
-            $project = Project::findOrFail($request->projectId);
-            $users = PermissionService::usersWithAccessToProject($project);
+    $dropdowns->when($request->has('mentionProjectUsers'), function (Collection $collection) use ($request) {
+      $project = Project::findOrFail($request->projectId);
+      $users = PermissionService::usersWithAccessToProject($project);
 
-            return $collection->put('mentionProjectUsers', $users->pluck('name'));
-        });
+      return $collection->put('mentionProjectUsers', $users->pluck('name'));
+    });
 
-        return response()->json($dropdowns);
-    }
+    return response()->json($dropdowns);
+  }
 }

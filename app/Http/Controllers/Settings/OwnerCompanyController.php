@@ -12,25 +12,25 @@ use Inertia\Inertia;
 
 class OwnerCompanyController extends Controller
 {
-    public function edit()
-    {
-        $this->authorize('view', OwnerCompany::class);
+  public function edit()
+  {
+    $this->authorize('view', OwnerCompany::class);
 
-        return Inertia::render('Settings/Company/Edit', [
-            'item' => OwnerCompany::first(),
-            'dropdowns' => [
-                'countries' => Country::dropdownValues(),
-                'currencies' => Currency::dropdownValues(),
-            ],
-        ]);
-    }
+    return Inertia::render('Settings/Company/Edit', [
+      'item' => OwnerCompany::first(),
+      'dropdowns' => [
+        'countries' => Country::dropdownValues(),
+        'currencies' => Currency::dropdownValues(),
+      ],
+    ]);
+  }
 
-    public function update(UpdateOwnerCompanyRequest $request)
-    {
-        $this->authorize('update', OwnerCompany::class);
+  public function update(UpdateOwnerCompanyRequest $request)
+  {
+    $this->authorize('update', OwnerCompany::class);
 
-        (new UpdateOwnerCompany)->update($request);
+    (new UpdateOwnerCompany)->update($request);
 
-        return redirect()->back()->success('Company updated', 'The company was successfully updated.');
-    }
+    return redirect()->back()->success('Company updated', 'The company was successfully updated.');
+  }
 }

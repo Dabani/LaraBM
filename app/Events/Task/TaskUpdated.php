@@ -11,47 +11,47 @@ use Illuminate\Queue\SerializesModels;
 
 class TaskUpdated implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    private Task $task;
+  private Task $task;
 
-    public int $taskId;
+  public int $taskId;
 
-    public string $property;
+  public string $property;
 
-    public mixed $value;
+  public mixed $value;
 
-    public mixed $relatedData = null;
+  public mixed $relatedData = null;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(
-        Task $task,
-        string $updateField,
-    ) {
-        $this->task = $task->loadDefault();
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(
+    Task $task,
+    string $updateField,
+  ) {
+    $this->task = $task->loadDefault();
 
-        $this->taskId = $task->id;
-        $this->property = $updateField;
-        $this->value = $this->task->toArray()[$updateField];
+    $this->taskId = $task->id;
+    $this->property = $updateField;
+    $this->value = $this->task->toArray()[$updateField];
 
-        if ($updateField === 'priority_id') {
-            $this->relatedData = ['priority' => $this->task->toArray()['priority']];
-        }
-
-        $this->dontBroadcastToCurrentUser();
+    if ($updateField === 'priority_id') {
+      $this->relatedData = ['priority' => $this->task->toArray()['priority']];
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
-        ];
-    }
+    $this->dontBroadcastToCurrentUser();
+  }
+
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
+    ];
+  }
 }

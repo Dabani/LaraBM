@@ -6,23 +6,23 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::table('tasks', function (Blueprint $table) {
-            $table->unsignedInteger('fixed_price')->nullable()->after('estimation');
-        });
-    }
+  /**
+   * Run the migrations.
+   */
+  public function up(): void
+  {
+    Schema::table('tasks', function (Blueprint $table) {
+      $table->unsignedInteger('fixed_price')->nullable()->after('estimation');
+    });
+  }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('tasks', function (Blueprint $table) {
-            $table->dropColumn('fixed_price');
-        });
-    }
+  /**
+   * Reverse the migrations.
+   */
+  public function down(): void
+  {
+    Schema::table('tasks', function (Blueprint $table) {
+      $table->dropColumn('fixed_price');
+    });
+  }
 };

@@ -4,5 +4,5 @@ namespace App\Enums;
 
 enum Queue: string
 {
-    case EMAIL = 'email';
+  case EMAIL = 'email';
 }

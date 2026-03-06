@@ -12,31 +12,31 @@ use Illuminate\Queue\SerializesModels;
 
 class TimeLogCreated implements ShouldBroadcast
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+  use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public TimeLog $timeLog;
+  public TimeLog $timeLog;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(
-        private Task $task,
-        TimeLog $timeLog,
-    ) {
-        $this->timeLog = $timeLog->load(['user:id,name']);
+  /**
+   * Create a new event instance.
+   */
+  public function __construct(
+    private Task $task,
+    TimeLog $timeLog,
+  ) {
+    $this->timeLog = $timeLog->load(['user:id,name']);
 
-        $this->dontBroadcastToCurrentUser();
-    }
+    $this->dontBroadcastToCurrentUser();
+  }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
-    {
-        return [
-            new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
-        ];
-    }
+  /**
+   * Get the channels the event should broadcast on.
+   *
+   * @return array<int, \Illuminate\Broadcasting\Channel>
+   */
+  public function broadcastOn(): array
+  {
+    return [
+      new PrivateChannel("App.Models.Project.{$this->task->project_id}"),
+    ];
+  }
 }
